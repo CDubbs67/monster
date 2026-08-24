@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Cyber Hunter GO: GPS AR Monster Hunt</title>
+  <meta name="description" content="A location-based augmented reality monster hunting game with interactive GPS map zooming and first person camera views.">
+  
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+  <!-- Google Font: Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div id="app-container">
+    
+    <!-- MAP SCREEN -->
+    <div id="map-screen">
+      <div id="map"></div>
+      <div id="radar-scanner"></div>
+    </div>
+
+    <!-- FIRST PERSON AR SCREEN -->
+    <div id="ar-screen">
+      <!-- Camera video element -->
+      <video id="camera-feed" autoplay playsinline muted></video>
+      
+      <!-- Virtual environment fallback (cyber grid) -->
+      <div id="virtual-bg">
+        <div id="virtual-grid"></div>
+      </div>
+      
+      <!-- Canvas for crosshair and combat effects -->
+      <canvas id="ar-canvas"></canvas>
+      
+      <!-- Interactive monsters layer -->
+      <div id="ar-monsters-layer"></div>
+      
+      <!-- Crosshair Reticle -->
+      <div id="reticle"></div>
+
+      <!-- Action Hud in Combat -->
+      <div id="combat-hud">
+        <div id="weapon-indicator">
+          <span class="stat-label">Plasma Blaster</span>
+          <div id="ammo-bar">
+            <div id="ammo-bar-fill"></div>
+          </div>
+        </div>
+        <button id="btn-fire" class="btn-cyber">FIRE BOLT</button>
+      </div>
+    </div>
+
+    <!-- GLOBAL HUD LAYERS -->
+    
+    <!-- Player Stats Panel -->
+    <div id="stats-panel" class="hud-panel">
+      <div class="stat-item">
+        <span class="stat-label">Agent:</span>
+        <span id="player-name" class="stat-value">Hunter_001</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Level:</span>
+        <span id="player-level" class="stat-value">1</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Score:</span>
+        <span id="player-score" class="stat-value">0</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Zoom Level:</span>
+        <span id="zoom-indicator" class="stat-value">15</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Coordinates:</span>
+        <span id="gps-coords" class="stat-value">Waiting for GPS...</span>
+      </div>
+    </div>
+
+    <!-- Navigation & Settings Panel -->
+    <div id="control-panel" class="hud-panel">
+      <button id="btn-gps-toggle" class="btn-cyber">SIMULATED GPS</button>
+      <button id="btn-audio-toggle" class="btn-cyber">SOUND: OFF</button>
+      <button id="btn-bestiary" class="btn-cyber">BESTIARY</button>
+      <button id="btn-exit-ar" class="btn-cyber" style="display: none; border-color: var(--neon-red); color: var(--neon-red);">EXIT AR</button>
+    </div>
+
+    <!-- Virtual Joystick for simulated movement -->
+    <div id="joystick-overlay" style="position: absolute; bottom: 15px; left: 15px; z-index: 10;">
+      <div id="joystick-container">
+        <div id="joystick-knob"></div>
+      </div>
+    </div>
+
+    <!-- Help Box / System Messages -->
+    <div id="help-box" class="hud-panel">
+      <h3 id="help-title">GPS Search Active</h3>
+      <p id="help-text">Zoom OUT to scan for monsters. Walk closer (WASD/Drag Joystick) and Zoom IN (or click a monster) to enter First-Person AR battle!</p>
+    </div>
+
+    <!-- BESTIARY SIDE PANEL -->
+    <div id="bestiary-panel">
+      <div id="bestiary-header">
+        <h2>DATABANK: MONSTERS</h2>
+        <button id="btn-close-bestiary" class="btn-cyber">CLOSE</button>
+      </div>
+      <div id="bestiary-list">
+        <!-- Will be dynamically populated by JS -->
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <!-- Application JS Logic -->
+  <script src="app.js"></script>
+</body>
+</html>
