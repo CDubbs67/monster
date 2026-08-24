@@ -567,3 +567,124 @@ body, html {
   z-index: 5;
   pointer-events: none;
 }
+
+/* RESPONSIVE LAYOUT FOR MOBILE PHONES */
+@media (max-width: 768px) {
+  /* Header stats: single bar at the very top */
+  #stats-panel {
+    top: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    border-radius: 0;
+    border-top: none;
+    border-left: none;
+    border-right: none;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-evenly;
+    gap: 8px;
+    padding: 10px 5px;
+    background: rgba(10, 10, 22, 0.85);
+  }
+  
+  .stat-item {
+    font-size: 11px;
+    gap: 4px;
+  }
+  
+  /* Control panel: fits cleanly right below stats bar */
+  #control-panel {
+    top: 60px;
+    left: 10px;
+    right: 10px;
+    width: calc(100% - 20px);
+    justify-content: space-between;
+    gap: 6px;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+  }
+  
+  .btn-cyber {
+    padding: 8px 10px;
+    font-size: 10px;
+    flex: 1;
+    justify-content: center;
+  }
+
+  /* Help box: sits cleanly above the joystick */
+  #help-box {
+    bottom: 160px;
+    left: 10px;
+    right: 10px;
+    width: calc(100% - 20px);
+    transform: none;
+    max-width: 100%;
+    padding: 10px;
+  }
+  
+  #help-box h3 {
+    font-size: 12px;
+  }
+  
+  #help-box p {
+    font-size: 10px;
+  }
+  
+  /* Joystick container: centered at the bottom on mobile */
+  #joystick-overlay {
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  
+  /* Combat HUD in AR view: aligned nicely */
+  #combat-hud {
+    bottom: 20px;
+    right: 20px;
+    left: 20px;
+    align-items: center;
+  }
+
+  #weapon-indicator {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  #ammo-bar {
+    width: 60%;
+  }
+
+  #btn-fire {
+    width: 100%;
+    justify-content: center;
+  }
+
+  /* Bestiary: full width on mobile slide out */
+  #bestiary-panel {
+    width: 100%;
+    right: -100%;
+  }
+
+  #bestiary-panel.open {
+    right: 0;
+  }
+
+  /* Smaller monster scale to fit narrow mobile viewports */
+  .ar-monster {
+    width: 180px;
+    height: 180px;
+  }
+
+  .ar-monster-name {
+    font-size: 11px;
+    top: -30px;
+  }
+
+  .ar-monster-hp {
+    width: 80px;
+    top: -12px;
+  }
+}
