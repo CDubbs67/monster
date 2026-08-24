@@ -380,6 +380,37 @@ function filterAndRespawnMonsters() {
   }
 }
 
+// Active Monster Movement loop: makes monsters wander around dynamically
+setInterval(() => {
+  if (!map || gameState.monsters.length === 0) return;
+  
+  gameState.monsters.forEach((m, idx) => {
+    // 1. Move slightly in GPS coordinates (0.2 meters) to maintain map updates without jumping
+    const angle = Math.random() * Math.PI * 2;
+    const distance = 0.2;
+
+    const latDelta = (distance * Math.cos(angle)) / 111111;
+    const lngDelta = (distance * Math.sin(angle)) / (111111 * Math.cos(gameState.player.lat * Math.PI / 180));
+
+    m.lat += latDelta;
+    m.lng += lngDelta;
+
+    // Update map marker position
+    if (monsterMarkers[idx]) {
+      monsterMarkers[idx].setLatLng([m.lat, m.lng]);
+    }
+
+    // 2. Adjust screen pixel offsets by 10 pixels at a time
+    if (m.xOffset === undefined) m.xOffset = 0;
+    if (m.yOffset === undefined) m.yOffset = 0;
+
+    // Step of exactly 10 pixels in a random direction
+    const stepAngle = Math.random() * Math.PI * 2;
+    m.xOffset = Math.max(-120, Math.min(120, m.xOffset + 10 * Math.cos(stepAngle)));
+    m.yOffset = Math.max(-120, Math.min(120, m.yOffset + 10 * Math.sin(stepAngle)));
+  });
+}, 400);
+
 // 5. FIRST PERSON AR ENGINE
 let arAnimationId = null;
 
@@ -564,15 +595,15 @@ function arRenderLoop() {
     const fovHalf = gameState.fov / 2;
     if (Math.abs(diff) <= fovHalf) {
       // Calculate horizontal pixel position (0% is left screen edge, 100% is right)
-      // Normalize from [-fovHalf, fovHalf] to [0, 1]
+      // Normalize from [-fovHalf, fovHalf] to [0, 1], then apply 10-pixel screen offset limits
       const screenXPercent = 0.5 + (diff / gameState.fov);
-      const leftPx = screenXPercent * window.innerWidth;
+      const leftPx = screenXPercent * window.innerWidth + (m.xOffset || 0);
       
       // Calculate vertical position (distance-based depth scaling + simple hovering bob)
       // Close monsters are lower, far monsters are higher towards the horizon
       const baseVertical = window.innerHeight * 0.55;
       const verticalOffset = (dist / 150) * -120; // 0m -> 0 offset, 150m -> -120px offset
-      const topPx = baseVertical + verticalOffset;
+      const topPx = baseVertical + verticalOffset + (m.yOffset || 0);
 
       // Scale monster size based on distance
       // Closer = bigger (e.g. 5m -> size scale 1.8, 150m -> size scale 0.25)
@@ -584,8 +615,10 @@ function arRenderLoop() {
       const isTargeted = Math.abs(leftPx - window.innerWidth / 2) < centerTolerance && 
                          Math.abs(topPx - window.innerHeight / 2) < 100;
       
-      if (isTargeted && gameState.selectedMonster && gameState.selectedMonster.id === m.id) {
+      if (isTargeted) {
         isAimed = true;
+        // Target whatever we are currently aiming at
+        gameState.selectedMonster = m;
       }
 
       // Create AR Monster DOM node
@@ -606,9 +639,11 @@ function arRenderLoop() {
         </div>
       `;
 
-      // Handle direct tap on monster
-      monsterEl.addEventListener('click', () => {
+      // Handle direct tap on monster (deals damage directly to it)
+      monsterEl.addEventListener('click', (e) => {
+        e.stopPropagation();
         gameState.selectedMonster = m;
+        fireWeapon(m, leftPx, topPx);
       });
 
       monstersLayer.appendChild(monsterEl);
@@ -636,8 +671,16 @@ function arRenderLoop() {
 let ammo = 100;
 let isRecharging = false;
 
-function fireWeapon() {
+function fireWeapon(targetMonster = null, targetX = null, targetY = null) {
   if (!gameState.isARMode) return;
+
+  // If called directly via click event listener, ignore the Event arguments
+  if (targetMonster instanceof Event) {
+    targetMonster = null;
+    targetX = null;
+    targetY = null;
+  }
+
   if (ammo < 20) {
     // Out of ammo sound
     playSound('hit');
@@ -650,10 +693,16 @@ function fireWeapon() {
   playSound('laser');
   
   // Render Laser Beam on Screen Canvas
-  drawLaserEffect();
+  if (typeof targetX === 'number' && typeof targetY === 'number') {
+    drawLaserEffectTo(targetX, targetY);
+  } else {
+    drawLaserEffect();
+  }
 
-  // Find if looking at selected monster
-  if (gameState.selectedMonster) {
+  // Handle direct tap target or currently selection target
+  if (targetMonster && targetMonster.id) {
+    dealDamage(targetMonster);
+  } else if (gameState.selectedMonster) {
     const m = gameState.selectedMonster;
     const dist = getDistance(gameState.player.lat, gameState.player.lng, m.lat, m.lng);
     const bearing = getBearing(gameState.player.lat, gameState.player.lng, m.lat, m.lng);
@@ -751,6 +800,38 @@ function drawLaserEffect() {
   const startY = window.innerHeight;
   const targetX = window.innerWidth / 2 + (Math.random() * 20 - 10);
   const targetY = window.innerHeight / 2 + (Math.random() * 20 - 10);
+
+  ctx.strokeStyle = '#00f0ff';
+  ctx.lineWidth = 6;
+  ctx.shadowColor = '#00f0ff';
+  ctx.shadowBlur = 15;
+  ctx.beginPath();
+  ctx.moveTo(startX, startY);
+  ctx.lineTo(targetX, targetY);
+  ctx.stroke();
+
+  // Core white energy beam
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(startX, startY);
+  ctx.lineTo(targetX, targetY);
+  ctx.stroke();
+
+  setTimeout(() => {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }, 100);
+}
+
+function drawLaserEffectTo(targetX, targetY) {
+  const canvas = document.getElementById('ar-canvas');
+  const ctx = canvas.getContext('2d');
+  
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  const startX = window.innerWidth / 2;
+  const startY = window.innerHeight;
 
   ctx.strokeStyle = '#00f0ff';
   ctx.lineWidth = 6;
